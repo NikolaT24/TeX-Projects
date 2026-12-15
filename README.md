@@ -1,151 +1,40 @@
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f0c29,50:302b63,100:24243e&height=230&section=header&text=Emergent%20Recursive%20Evolution&fontSize=38&fontAlignY=35&fontColor=ffffff&animation=fadeIn&desc=LaTeX%20as%20a%20Self-Evolving%20System&descAlignY=55&descSize=18" />
-</p>
+# Text transformations in LaTeX
 
-<div align="center">
+Two standalone documents use LaTeX3 token lists to transform text and print each intermediate result. Both examples run in pdfLaTeX with no external scripts or shell escape.
 
-<img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&size=22&duration=3000&color=9D4EDD&center=true&vCenter=true&width=700&lines=Text+becomes+state;State+becomes+process;Process+becomes+evolution;Evolution+becomes+structure" />
+## Build
 
-<br><br>
+Use a current TeX Live installation with `geometry`, `array`, `longtable` and `xcolor`. From the repository root, run
 
-<img src="https://img.shields.io/badge/Engine-LaTeX-blueviolet?style=for-the-badge">
-<img src="https://img.shields.io/badge/System-expl3-purple?style=for-the-badge">
-<img src="https://img.shields.io/badge/Concept-Generative%20Computation-black?style=for-the-badge">
-
-<br><br>
-# 🧬 Emergent Recursive Evolution System
-
-*A self-evolving linguistic system implemented entirely in LaTeX.*
-*Text enters as structure. It leaves as something… altered.*
-
----
-
-</div>
-
-## ✨ Overview
-
-This project transforms LaTeX into a symbolic evolution engine, where sentences undergo mutation, selection, and recursive transformation.
-
-Two core systems are included:
-* **Evolution Matrix** → Parallel mutation + selection
-* **Evolution Table** → Sequential staged evolution
-
----
-
-### 🧪 Evolution Matrix
-
-```latex
-\EvolutionMatrix{
-  The system processes data efficiently,
-  The system adapts to dynamic data,
-  Data flows through the system continuously
-}
+```sh
+latexmk -pdf -halt-on-error self-evolving-latex-engine.tex
+latexmk -pdf -halt-on-error emergent-latex-evolution-engine.tex
 ```
 
-### Behavior
-* Generates three variants per generation:
-  * `A` → Semantic mutation
-  * `B` → Structural reversal
-  * `C` → Amplification
-* Selects the longest (fittest) variant.
-* Repeats the process for multiple generations.
+Each example produces a one-page PDF with the same base name. You can also compile either source twice with pdfLaTeX, or choose it as the main document in Overleaf.
 
----
+## [Sequential transformations](self-evolving-latex-engine.tex)
 
-## 🔄 Evolution Table
+Change `\sample` to try a different sentence. The three rows show the same text after successive edits. For the input `the system processes data` the output is
 
-```latex
-\EvolutionTable{The system processes data efficiently}
+```text
+the construct processes signal
+THE construct processes signal [expanded]
+[CHAOS] ]dednapxe[ langis sessecorp tcurtsnoc EHT
 ```
 
-### Stages
-| Generation | Transformation |
-| :---: | :--- |
-| **1** | Semantic mutation |
-| **2** | Structural amplification |
-| **3** | Chaotic reversal |
+Substitutions match exact, case-sensitive token sequences, including inside words. The default example begins with `The`, which stays capitalized.
 
----
+## [Candidate selection](emergent-latex-evolution-engine.tex)
 
-## 🧠 Conceptual Model
+Edit the comma-separated inputs to `\EvolutionMatrix`. Each input starts a separate four-step run. All three candidates receive the same input at each step.
 
-> **Mutation** ➔ **Selection** ➔ **Persistence** ➔ **Recursion** ➔ **Emergence**
+| Candidate | Transformation |
+| --- | --- |
+| A | Replace `system` with `construct` and `data` with `signal`. |
+| B | Reverse the tokens and prepend `[ALT]`. |
+| C | Replace `the` with `THE` and append `[exp]`. |
 
-This system behaves like a minimal genetic algorithm, a symbolic rewriting engine, and a deterministic evolution loop—all executed inside the TeX compiler.
+The longest token list becomes the next input. Ties favor the rightmost candidate. B and C add equally long markers, so B cannot win under this rule. The second example uses `system` three times, giving A a nine-letter gain and a first-step win. C wins the next step.
 
-### 🔁 Evolution Flow
-
-```mermaid
-graph TD
-    A[Input Data] --> B(Mutation Layer)
-    B --> C{Variant Set}
-    C -->|Variant A| D[Semantic Shift]
-    C -->|Variant B| E[Structural Reversal]
-    C -->|Variant C| F[Amplification]
-    D --> G[Selection Engine]
-    E --> G
-    F --> G
-    G -->|Length Fitness Check| H[Next Generation]
-    H -.->|Recursive Loop| B
-```
-
----
-
-## 📊 Example
-
-**Input:**
-> `The system processes data efficiently`
-
-**Evolution:**
-* **Gen 1** → `The construct processes signal efficiently`
-* **Gen 2** → `THE construct processes signal efficiently [expanded]`
-* **Gen 3** → `[CHAOS] ]dednapxe[ yltneiciffe langis sessecorp tcurtsnoc EHT`
-
----
-
-## ⚙️ Requirements
-
-* A standard LaTeX distribution (TeX Live / MiKTeX)
-* **Packages:**
-  * `expl3`
-  * `xparse`
-  * `longtable`
-  * `xcolor`
-
----
-
-## 🎯 Why This Exists
-
-Because LaTeX is not just a typesetting system. It is:
-1. A macro processor.
-2. A transformation engine.
-3. A deterministic universe where rules create behavior.
-
-This project explores exactly how far that computational idea can stretch before it breaks.
-
----
-
-## ⚠️ Limitations
-
-* **Deterministic:** No true randomness (seed-based structure).
-* **Fitness:** Simple fitness evaluation (length-based).
-* **Optimization:** Not optimized for massive text inputs.
-* **Debugging:** May feel like negotiating with an ancient compiler deity.
-
----
-
-## 🔮 Future Work
-
-- [ ] Implement probabilistic mutations.
-- [ ] Develop a smarter, semantic-based fitness evaluation.
-- [ ] Add graph visualization using `TikZ`.
-- [ ] Explore LuaLaTeX hybrid execution for advanced logic.
-
----
-
-<div align="center">
-
-**👤 Author:** Nikola Topalov  
-**📜 License:** MIT — *use freely, mutate responsibly.*
-
-</div>
+Use plain text for the examples. Escape LaTeX special characters and enclose a sentence containing commas in braces inside the input list.

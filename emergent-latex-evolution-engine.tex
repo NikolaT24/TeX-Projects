@@ -1,4 +1,6 @@
-\documentclass[12pt]{article}
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{array}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{expl3, xparse}
@@ -15,7 +17,7 @@
 \tl_new:N \l__evo_a_tl
 \tl_new:N \l__evo_b_tl
 \tl_new:N \l__evo_c_tl
-\tl_new:N \g__evo_table_tl
+\tl_new:N \l__evo_table_tl
 \int_new:N \l__evo_gen_int
 \int_new:N \l__evo_score_a_int
 \int_new:N \l__evo_score_b_int
@@ -71,7 +73,7 @@
   \__evo_mutate_b:
   \__evo_mutate_c:
   \__evo_select:
-  \tl_gput_right:Nx \g__evo_table_tl
+  \tl_put_right:Nx \l__evo_table_tl
   {
     \int_use:N \l__evo_gen_int &
     \exp_not:V \l__evo_a_tl &
@@ -94,17 +96,20 @@
 
 \NewDocumentCommand{\EvolutionMatrix}{m}
 {
-  \tl_gclear:N \g__evo_table_tl
-  \begin{longtable}{|c|p{3cm}|p{3cm}|p{3cm}|p{3.5cm}|}
+  \group_begin:
+  \tl_clear:N \l__evo_table_tl
+  \clist_map_inline:nn { #1 } { \__evo_run:n { ##1 } }
+
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{longtable}{|c|*{4}{>{\raggedright\arraybackslash}p{3.65cm}|}}
   \hline
   \rowcolor[gray]{0.9}
-  Gen & A & B & C & Selected \\ \hline
-  \clist_map_inline:nn { #1 }
-  {
-    \__evo_run:n { ##1 }
-  }
-  \g__evo_table_tl
+  Step & A:~Replace & B:~Reverse & C:~Expand & Selected \\ \hline
+  \endhead
+  \l__evo_table_tl
   \end{longtable}
+  \group_end:
 }
 
 \ExplSyntaxOff
@@ -113,9 +118,14 @@
 
 \maketitle
 
+\noindent Each sentence starts a new four-step run. At each step, the longest
+candidate becomes the next input. Ties go to the rightmost candidate.
+Replacing three occurrences of \texttt{system} with \texttt{construct}
+adds nine letters, so A wins the first step of the second run.
+
 \EvolutionMatrix{
 The system processes data efficiently,
-The system adapts to dynamic data,
+A system models a system within a system,
 Data flows through the system continuously
 }
 

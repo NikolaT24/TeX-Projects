@@ -1,8 +1,9 @@
 \documentclass[12pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{expl3, xparse}
-\usepackage{longtable}
+\usepackage{array,longtable}
 \usepackage[table]{xcolor}
 
 \title{A Multi-Pass Self-Evolving Linguistic System in \LaTeX}
@@ -12,8 +13,7 @@
 \ExplSyntaxOn
 
 \tl_new:N \l__evo_current_tl
-\tl_new:N \l__evo_next_tl
-\tl_new:N \g__evo_table_tl
+\tl_new:N \l__evo_table_tl
 \int_new:N \l__evo_gen_int
 
 \cs_new_protected:Nn \__evo_stage_one:
@@ -54,9 +54,9 @@
 
         \__evo_apply_stage:
 
-        \tl_gput_right:Nx \g__evo_table_tl
+        \tl_put_right:Nx \l__evo_table_tl
         {
-            \int_use:N \l__evo_gen_int & 
+            \int_use:N \l__evo_gen_int &
             \exp_not:V \l__evo_current_tl
             \exp_not:n { \\ \hline }
         }
@@ -65,17 +65,17 @@
 
 \NewDocumentCommand{\EvolutionTable}{m}
 {
-    \tl_gclear:N \g__evo_table_tl
+    \group_begin:
+    \tl_clear:N \l__evo_table_tl
+    \__evo_run:n { #1 }
 
-    \begin{longtable}{|c|p{10cm}|}
+    \begin{longtable}{|c|>{\raggedright\arraybackslash}p{11.5cm}|}
     \hline
     \rowcolor[gray]{0.9} Generation & Output \\ \hline
 
-    \__evo_run:n { #1 }
-
-    \g__evo_table_tl
-
+    \l__evo_table_tl
     \end{longtable}
+    \group_end:
 }
 
 \ExplSyntaxOff
@@ -84,24 +84,23 @@
 
 \maketitle
 
-\section*{Abstract}
-We introduce a self-referential linguistic system implemented entirely in \LaTeX. The system evolves input text through multiple transformation stages, simulating temporal progression and structural mutation.
+\section*{Initial input}
+\newcommand{\sample}{The system processes data efficiently}
+\texttt{\sample}
 
-\section*{Initial Input}
-\texttt{The system processes data efficiently}
+\section*{Evolution timeline}
+\ExpandArgs{o}\EvolutionTable{\sample}
 
-\section*{Evolution Timeline}
-
-\EvolutionTable{The system processes data efficiently}
-
-\section*{Interpretation}
-\begin{itemize}
-\item Generation 1 introduces semantic mutation.
-\item Generation 2 amplifies structural features.
-\item Generation 3 destabilizes the system into nonlinear output.
-\end{itemize}
-
-\section*{Conclusion}
-This experiment demonstrates that \LaTeX\ can simulate iterative transformation systems with state persistence across generations. The resulting structure resembles a constrained evolutionary process operating entirely within a typesetting engine.
+\section*{How to read the table}
+Each row transforms the result of the previous row.
+\begin{enumerate}
+\item Replace \texttt{system} with \texttt{construct} and
+      \texttt{data} with \texttt{signal}.
+\item Replace lowercase \texttt{the} with \texttt{THE} and append
+      \texttt{[expanded]}. The initial \texttt{The} keeps its capital letter
+      because matching is case-sensitive.
+\item Reverse the entire token list, including the marker, and prepend
+      \texttt{[CHAOS]}.
+\end{enumerate}
 
 \end{document}

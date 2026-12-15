@@ -1,40 +1,46 @@
 # Text transformations in LaTeX
 
-Two standalone documents use LaTeX3 token lists to transform text and print each intermediate result. Both examples run in pdfLaTeX with no external scripts or shell escape.
+Two standalone documents use LaTeX3 token lists to transform a sentence and typeset the intermediate results. One applies three edits in sequence. The other generates three alternatives at each step and chooses the longest. Both run entirely in pdfLaTeX without shell escape or external scripts.
 
-## Build
+## Build the examples
 
-Use a current TeX Live installation with `geometry`, `array`, `longtable` and `xcolor`. From the repository root, run
+Use a current TeX Live installation with `latexmk`, `geometry`, `array`, `longtable` and `xcolor`. Run these commands from the repository root.
 
 ```sh
 latexmk -pdf -halt-on-error self-evolving-latex-engine.tex
 latexmk -pdf -halt-on-error emergent-latex-evolution-engine.tex
 ```
 
-Each example produces a one-page PDF with the same base name. You can also compile either source twice with pdfLaTeX, or choose it as the main document in Overleaf.
+Each source produces a one-page PDF with the same base name. The [build workflow](.github/workflows/verify.yml) compiles both on every push and pull request. In Overleaf, select either source as the main document and use pdfLaTeX.
 
-## [Sequential transformations](self-evolving-latex-engine.tex)
+## Sequential edits
 
-Change `\sample` to try a different sentence. The three rows show the same text after successive edits. For the input `the system processes data` the output is
+[Source · self-evolving-latex-engine.tex](self-evolving-latex-engine.tex)
 
-```text
-the construct processes signal
-THE construct processes signal [expanded]
-[CHAOS] ]dednapxe[ langis sessecorp tcurtsnoc EHT
-```
+The default input is `The system processes data efficiently`. Each row becomes the input to the next edit.
 
-Substitutions match exact, case-sensitive token sequences, including inside words. The default example begins with `The`, which stays capitalized.
+| Step | Result |
+| --- | --- |
+| Replace `system` and `data` | `The construct processes signal efficiently` |
+| Capitalize lowercase `the` and append a marker | `The construct processes signal efficiently [expanded]` |
+| Reverse the tokens and prepend a marker | `[CHAOS] ]dednapxe[ yltneiciffe langis sessecorp tcurtsnoc ehT` |
 
-## [Candidate selection](emergent-latex-evolution-engine.tex)
+Change `\sample` to try another sentence. Matching is case-sensitive and can occur inside words. The initial `The` survives the second step because its first letter is already uppercase.
 
-Edit the comma-separated inputs to `\EvolutionMatrix`. Each input starts a separate four-step run. All three candidates receive the same input at each step.
+## Candidate selection
 
-| Candidate | Transformation |
+[Source · emergent-latex-evolution-engine.tex](emergent-latex-evolution-engine.tex)
+
+Each sentence in `\EvolutionMatrix` starts a four-step run. At each step, all three rules operate on the same input.
+
+| Candidate | Rule |
 | --- | --- |
 | A | Replace `system` with `construct` and `data` with `signal`. |
-| B | Reverse the tokens and prepend `[ALT]`. |
-| C | Replace `the` with `THE` and append `[exp]`. |
+| B | Reverse the tokens and prepend `[ALT]` and a space. |
+| C | Replace `the` with `THE` and append a space and `[exp]`. |
 
-The longest token list becomes the next input. Ties favor the rightmost candidate. B and C add equally long markers, so B cannot win under this rule. The second example uses `system` three times, giving A a nine-letter gain and a first-step win. C wins the next step.
+The longest token list advances. A tie goes to the rightmost candidate. B and C always add the same length, so B cannot win with these rules.
 
-Use plain text for the examples. Escape LaTeX special characters and enclose a sentence containing commas in braces inside the input list.
+The second example, `A system models a system within a system`, shows why the winner can change. A gains nine letters across three replacements and wins the first step. No `system` remains, so C wins the next three steps.
+
+Use plain text, escape LaTeX special characters and wrap any sentence containing commas in braces inside `\EvolutionMatrix`.

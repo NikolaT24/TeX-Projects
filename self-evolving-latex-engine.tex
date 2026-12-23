@@ -47,6 +47,13 @@
 \cs_new_protected:Nn \__evo_run:n
 {
     \tl_set:Nn \l__evo_current_tl { #1 }
+    % Group each UTF-8 byte sequence so reversal keeps the character intact.
+    \sys_if_engine_pdftex:T
+      {
+        \regex_replace_all:nnN
+          { [\x{C2}-\x{F4}] [\x{80}-\x{BF}]+ }
+          { \cB\{ \0 \cE\} } \l__evo_current_tl
+      }
 
     \int_step_inline:nn { 3 }
     {
